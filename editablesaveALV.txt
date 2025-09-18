@@ -1,0 +1,240 @@
+*&---------------------------------------------------------------------*
+*& Report  YALV_IAMP
+*&
+*&---------------------------------------------------------------------*
+*&
+*&
+*&---------------------------------------------------------------------*
+
+REPORT YALV_IAMP.
+
+
+
+TYPES: BEGIN OF ty_alv_display,
+         mandt                    TYPE mandt,
+         customer_code            TYPE char6,
+         utr                      TYPE char35,
+         virtual_account_number   TYPE char35,
+         amount                   TYPE dmbtr,
+         currency_code            TYPE char35,
+         payment_mode             TYPE char10,
+         transaction_date         TYPE zdatum,
+         remmiter_name            TYPE char35,
+         remmiter_account_number  TYPE char35,
+         remmiter_ifsc            TYPE char11,
+         credit_account_number    TYPE char35,
+         add_info                 TYPE char40,
+         confirmation_status_code TYPE char40,
+         confirmation_message     TYPE char50,
+         confirmation_datetime    TYPE zdatum,
+         poststatus               TYPE char2,
+         revdocno                 TYPE belnr_d,
+         revdocdate               TYPE datum,
+         remark                   TYPE zremark,
+         profitcentre             TYPE zprofitcentre,
+         businesspleace           TYPE zbp,
+         creditarea               TYPE zcreditarea,
+     END OF ty_alv_display.
+
+
+* Internal table and workarea declarations for tstc
+DATA: gt_alv TYPE STANDARD TABLE OF ty_alv_display WITH HEADER LINE,
+      wa_alv_display TYPE ty_alv_display,
+       gv_repid  TYPE sy-repid.
+DATA: g_grid TYPE REF TO cl_gui_alv_grid.
+*data declarations for ALV
+DATA: it_layout   TYPE slis_layout_alv.
+DATA: gt_fcat TYPE slis_t_fieldcat_alv,
+      gs_fcat TYPE slis_fieldcat_alv.
+
+" Correct SELECT
+SELECT *  FROM ygufic_log INTO TABLE gt_alv  WHERE poststatus ='S'.
+
+IF sy-subrc <> 0.
+  MESSAGE 'No data found in YGUFIC_LOG' TYPE 'I'.
+ENDIF.
+
+
+
+
+ gv_repid = sy-repid.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'CUSTOMER_CODE'.
+gs_fcat-seltext_m   = 'Customer Code'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'UTR'.
+gs_fcat-seltext_m  = 'UTR No'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'VIRTUAL_ACCOUNT_NUMBER'.
+gs_fcat-seltext_m   = 'Virtual Account'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'AMOUNT'.
+gs_fcat-seltext_m   = 'Amount'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'CURRENCY_CODE'.
+gs_fcat-seltext_m   = 'Currency'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'PAYMENT_MODE'.
+gs_fcat-seltext_m   = 'Payment Mode'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'TRANSACTION_DATE'.
+gs_fcat-seltext_m   = 'Transaction Date'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'REMMITER_NAME'.
+gs_fcat-seltext_m = 'Remitter Name'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'REMMITER_ACCOUNT_NUMBER'.
+gs_fcat-seltext_m  = 'Remitter Account'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'REMMITER_IFSC'.
+gs_fcat-seltext_m = 'Remitter IFSC'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'CREDIT_ACCOUNT_NUMBER'.
+gs_fcat-seltext_m   = 'Credit Account'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'ADD_INFO'.
+gs_fcat-seltext_m  = 'Additional Info'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'CONFIRMATION_STATUS_CODE'.
+gs_fcat-seltext_m = 'Conf. Status Code'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'CONFIRMATION_MESSAGE'.
+gs_fcat-seltext_m  = 'Conf. Message'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'CONFIRMATION_DATETIME'.
+gs_fcat-seltext_m = 'Conf. DateTime'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'POSTSTATUS'.
+gs_fcat-seltext_m = 'Post Status'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'REVDOCNO'.
+gs_fcat-seltext_m = 'Reversal Doc No'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'REVDOCDATE'.
+gs_fcat-seltext_m = 'Reversal Doc Date'.
+APPEND gs_fcat TO gt_fcat.
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'REMARK'.
+gs_fcat-seltext_m = 'Remark'.
+
+APPEND gs_fcat TO gt_fcat.
+
+" ---------------- Editable Columns ----------------
+
+
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'PROFITCENTRE'.
+gs_fcat-seltext_m = 'Profit Centre'.
+gs_fcat-edit      = 'X'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'BUSINESSPLEACE'.
+gs_fcat-seltext_m = 'Business Place'.
+gs_fcat-edit      = 'X'.
+APPEND gs_fcat TO gt_fcat.
+
+CLEAR gs_fcat.
+gs_fcat-fieldname = 'creditarea '.
+gs_fcat-seltext_m = 'creditarea '.
+gs_fcat-edit      = 'X'.
+APPEND gs_fcat TO gt_fcat.
+
+
+ CALL FUNCTION 'REUSE_ALV_GRID_DISPLAY'
+  EXPORTING
+    i_callback_program       = sy-repid
+    i_callback_pf_status_set = 'SET_PF_STATUS'
+    i_callback_user_command  = 'USER_COMMAND'
+    it_fieldcat              = gt_fcat
+  TABLES
+    t_outtab                 = gt_alv
+  EXCEPTIONS
+    OTHERS                   = 1.
+
+
+" Get reference to ALV grid
+CALL FUNCTION 'GET_GLOBALS_FROM_SLVC_FULLSCR'
+  IMPORTING
+    e_grid = g_grid.
+
+
+*---------------------------------------------------------------------*
+FORM set_pf_status USING rt_extab TYPE slis_t_extab.
+  " Create GUI status ZALVSTATUS in SE41 with SAVE, BACK, EXIT
+  SET PF-STATUS 'ZALVSTATUS'.
+ENDFORM.
+
+
+FORM user_command USING r_ucomm LIKE sy-ucomm
+                        rs_selfield TYPE slis_selfield.
+
+  DATA: lr_grid TYPE REF TO cl_gui_alv_grid.
+
+  " Important: Get latest screen data into GT_ALV
+  CALL FUNCTION 'GET_GLOBALS_FROM_SLVC_FULLSCR'
+    IMPORTING
+      e_grid = lr_grid.
+
+  IF lr_grid IS BOUND.
+    CALL METHOD lr_grid->check_changed_data.
+  ENDIF.
+
+  CASE r_ucomm.
+
+    WHEN 'SAVE'.
+
+*      CALL METHOD g_grid->check_changed_data.
+      LOOP AT gt_alv INTO wa_alv_display.
+
+
+      UPDATE ygufic_log
+   SET creditarea         = wa_alv_display-creditarea
+       profitcentre  = wa_alv_display-profitcentre
+       businesspleace = wa_alv_display-businesspleace
+ WHERE utr = wa_alv_display-utr.
+
+      ENDLOOP.
+      COMMIT WORK.
+      MESSAGE 'Changes saved to log table' TYPE 'S'.
+
+    WHEN 'EXIT' OR 'BACK' OR 'CANC'.
+      LEAVE PROGRAM.
+  ENDCASE.
+ENDFORM.
